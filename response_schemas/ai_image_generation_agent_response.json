@@ -1,0 +1,32 @@
+{
+  "agent_name": "AI Image Generation Agent",
+  "agent_id": "69999f8333bee1a8dbeac4a4",
+  "description": "Generates AI images based on the refined prompt output from the coordinator; produces high-quality brand-aligned visual assets",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "result": {
+      "image_description": "string",
+      "prompt_used": "string",
+      "generation_status": "string",
+      "style_notes": "string"
+    }
+  },
+  "example_response": {
+    "result": {
+      "image_description": "Description of the generated image",
+      "prompt_used": "The refined prompt that was used for generation",
+      "generation_status": "Status of the image generation",
+      "style_notes": "Notes about the visual style applied"
+    }
+  },
+  "has_module_outputs": true,
+  "module_outputs_example": {
+    "artifact_files": [
+      {
+        "file_url": "https://example.com/image.png"
+      }
+    ]
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "agents": {
+    "prompt_refinement_agent": {
+      "agent_id": "69999f5b2654671e44099421",
+      "name": "Prompt Refinement Agent",
+      "type": "sub_agent",
+      "parent": "media_production_coordinator",
+      "provider": "openai",
+      "model": "gpt-4.1",
+      "image_output_config": null,
+      "voice_config": null,
+      "file_output": false
+    },
+    "metadata_tagging_agent": {
+      "agent_id": "69999f5b7592db2830ccedcd",
+      "name": "Metadata Tagging Agent",
+      "type": "sub_agent",
+      "parent": "media_production_coordinator",
+      "provider": "openai",
+      "model": "gpt-4.1",
+      "image_output_config": null,
+      "voice_config": null,
+      "file_output": false
+    },
+    "media_production_coordinator": {
+      "agent_id": "69999f83b8bd4d3aac102b9a",
+      "name": "Media Production Coordinator",
+      "type": "manager",
+      "managed_agents": ["69999f5b2654671e44099421", "69999f5b7592db2830ccedcd"],
+      "provider": "openai",
+      "model": "gpt-4.1",
+      "image_output_config": null,
+      "voice_config": null,
+      "file_output": false
+    },
+    "ai_image_generation_agent": {
+      "agent_id": "69999f8333bee1a8dbeac4a4",
+      "name": "AI Image Generation Agent",
+      "type": "independent",
+      "provider": "google",
+      "model": "gemini-2.5-pro",
+      "image_output_config": {"model": "dall-e-3"},
+      "voice_config": null,
+      "file_output": false
+    },
+    "media_library_agent": {
+      "agent_id": "69999f83b8bd4d3aac102b9c",
+      "name": "Media Library Agent",
+      "type": "independent",
+      "provider": "openai",
+      "model": "gpt-4.1",
+      "image_output_config": null,
+      "voice_config": null,
+      "file_output": false
+    }
+  },
+  "agent_ids": [
+    "69999f5b2654671e44099421",
+    "69999f5b7592db2830ccedcd",
+    "69999f83b8bd4d3aac102b9a",
+    "69999f8333bee1a8dbeac4a4",
+    "69999f83b8bd4d3aac102b9c"
+  ],
+  "response_schemas": {
+    "prompt_refinement_agent": "response_schemas/prompt_refinement_agent_response.json",
+    "metadata_tagging_agent": "response_schemas/metadata_tagging_agent_response.json",
+    "media_production_coordinator": "response_schemas/media_production_coordinator_response.json",
+    "ai_image_generation_agent": "response_schemas/ai_image_generation_agent_response.json",
+    "media_library_agent": "response_schemas/media_library_agent_response.json"
+  },
+  "workflow_pattern": {
+    "generation_flow": {
+      "description": "User Prompt -> Media Production Coordinator (manager) -> delegates to Prompt Refinement Agent + Metadata Tagging Agent -> results passed to AI Image Generation Agent -> Generated Media Output",
+      "entry_agent": "69999f83b8bd4d3aac102b9a",
+      "image_agent": "69999f8333bee1a8dbeac4a4"
+    },
+    "library_flow": {
+      "description": "Library Search Query -> Media Library Agent -> Library Results Output",
+      "entry_agent": "69999f83b8bd4d3aac102b9c"
+    }
+  }
+}

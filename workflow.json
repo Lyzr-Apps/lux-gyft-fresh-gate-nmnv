@@ -1,0 +1,125 @@
+{
+  "workflow": {
+    "nodes": [
+      {
+        "id": "input_generate",
+        "type": "Input",
+        "label": "User Prompt",
+        "nodeCategory": "input"
+      },
+      {
+        "id": "media_coordinator",
+        "type": "Agent",
+        "label": "Media Production Coordinator",
+        "nodeCategory": "agent",
+        "agent_id": "69999f83b8bd4d3aac102b9a",
+        "agent_name": "Media Production Coordinator",
+        "description": "Coordinates prompt refinement and metadata tagging workflow; aggregates refined prompt and tagging results into a complete media generation package",
+        "provider": "openai",
+        "model": "gpt-4.1",
+        "temperature": 0.3,
+        "top_p": 1,
+        "is_manager": true,
+        "managed_agents": ["69999f5b2654671e44099421", "69999f5b7592db2830ccedcd"],
+        "image_output_config": null,
+        "voice_config": null,
+        "file_output": false
+      },
+      {
+        "id": "prompt_refinement",
+        "type": "Agent",
+        "label": "Prompt Refinement Agent",
+        "nodeCategory": "agent",
+        "agent_id": "69999f5b2654671e44099421",
+        "agent_name": "Prompt Refinement Agent",
+        "description": "Takes user's raw prompt, brand context, and section type to produce an optimized, detailed prompt for high-quality AI image/video generation",
+        "provider": "openai",
+        "model": "gpt-4.1",
+        "temperature": 0.7,
+        "top_p": 0.95,
+        "is_sub_agent": true,
+        "parent_agent_id": "69999f83b8bd4d3aac102b9a",
+        "image_output_config": null,
+        "voice_config": null,
+        "file_output": false
+      },
+      {
+        "id": "metadata_tagging",
+        "type": "Agent",
+        "label": "Metadata Tagging Agent",
+        "nodeCategory": "agent",
+        "agent_id": "69999f5b7592db2830ccedcd",
+        "agent_name": "Metadata Tagging Agent",
+        "description": "Analyzes generated media context and prompt to automatically assign brand, theme, and festival tags; structures metadata for backend storage with full prompt traceability",
+        "provider": "openai",
+        "model": "gpt-4.1",
+        "temperature": 0.2,
+        "top_p": 1,
+        "is_sub_agent": true,
+        "parent_agent_id": "69999f83b8bd4d3aac102b9a",
+        "image_output_config": null,
+        "voice_config": null,
+        "file_output": false
+      },
+      {
+        "id": "image_generation",
+        "type": "Agent",
+        "label": "AI Image Generation Agent",
+        "nodeCategory": "agent",
+        "agent_id": "69999f8333bee1a8dbeac4a4",
+        "agent_name": "AI Image Generation Agent",
+        "description": "Generates AI images based on the refined prompt output from the coordinator; produces high-quality brand-aligned visual assets",
+        "provider": "google",
+        "model": "gemini-2.5-pro",
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "image_output_config": {"model": "dall-e-3"},
+        "voice_config": null,
+        "file_output": false
+      },
+      {
+        "id": "output_generate",
+        "type": "Output",
+        "label": "Generated Media Output",
+        "nodeCategory": "end"
+      },
+      {
+        "id": "input_library",
+        "type": "Input",
+        "label": "Library Search Query",
+        "nodeCategory": "input"
+      },
+      {
+        "id": "media_library",
+        "type": "Agent",
+        "label": "Media Library Agent",
+        "nodeCategory": "agent",
+        "agent_id": "69999f83b8bd4d3aac102b9c",
+        "agent_name": "Media Library Agent",
+        "description": "Handles natural language queries to search, filter, and retrieve tagged media assets from the backend; supports brand, theme, festival, and date-based filtering",
+        "provider": "openai",
+        "model": "gpt-4.1",
+        "temperature": 0.3,
+        "top_p": 1,
+        "image_output_config": null,
+        "voice_config": null,
+        "file_output": false
+      },
+      {
+        "id": "output_library",
+        "type": "Output",
+        "label": "Library Results Output",
+        "nodeCategory": "end"
+      }
+    ],
+    "edges": [
+      {"source": "input_generate", "target": "media_coordinator"},
+      {"source": "media_coordinator", "target": "prompt_refinement"},
+      {"source": "media_coordinator", "target": "metadata_tagging"},
+      {"source": "media_coordinator", "target": "image_generation"},
+      {"source": "image_generation", "target": "output_generate"},
+      {"source": "input_library", "target": "media_library"},
+      {"source": "media_library", "target": "output_library"}
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "agent_name": "Media Production Coordinator",
+  "agent_id": "69999f83b8bd4d3aac102b9a",
+  "description": "Coordinates prompt refinement and metadata tagging workflow; aggregates refined prompt and tagging results into a complete media generation package",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "result": {
+      "refined_prompt": "string",
+      "original_prompt": "string",
+      "brand_tag": "string",
+      "theme_tags": "string",
+      "festival_tags": "string",
+      "descriptive_tags": "string",
+      "category": "string",
+      "metadata_summary": "string",
+      "generation_ready": "boolean",
+      "workflow_status": "string"
+    }
+  },
+  "example_response": {
+    "result": {
+      "refined_prompt": "The optimized prompt from the refinement agent",
+      "original_prompt": "The user's original prompt",
+      "brand_tag": "Primary brand tag",
+      "theme_tags": "Comma-separated theme tags",
+      "festival_tags": "Comma-separated festival tags",
+      "descriptive_tags": "Additional searchable tags",
+      "category": "Media category",
+      "metadata_summary": "Summary of all metadata",
+      "generation_ready": false,
+      "workflow_status": "Status of the coordination workflow"
+    }
+  },
+  "has_module_outputs": true,
+  "module_outputs_example": {
+    "artifact_files": [
+      {
+        "file_url": "https://example.com/image.png"
+      }
+    ]
+  }
+}

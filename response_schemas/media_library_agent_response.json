@@ -1,0 +1,42 @@
+{
+  "agent_name": "Media Library Agent",
+  "agent_id": "69999f83b8bd4d3aac102b9c",
+  "description": "Handles natural language queries to search, filter, and retrieve tagged media assets from the backend; supports brand, theme, festival, and date-based filtering",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "result": {
+      "search_query": "string",
+      "filters_applied": "string",
+      "brand_filter": "string",
+      "theme_filter": "string",
+      "festival_filter": "string",
+      "date_filter": "string",
+      "search_summary": "string",
+      "suggested_refinements": "string",
+      "result_count": "string"
+    }
+  },
+  "example_response": {
+    "result": {
+      "search_query": "The parsed search query",
+      "filters_applied": "JSON string of filters extracted from the query",
+      "brand_filter": "Brand filter extracted",
+      "theme_filter": "Theme filter extracted",
+      "festival_filter": "Festival filter extracted",
+      "date_filter": "Date range filter if any",
+      "search_summary": "Human-readable summary of the search",
+      "suggested_refinements": "Suggestions to refine the search",
+      "result_count": "Expected number of results"
+    }
+  },
+  "has_module_outputs": true,
+  "module_outputs_example": {
+    "artifact_files": [
+      {
+        "file_url": "https://example.com/image.png"
+      }
+    ]
+  }
+}
