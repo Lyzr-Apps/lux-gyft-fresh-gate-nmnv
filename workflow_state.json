@@ -43,6 +43,16 @@
       "voice_config": null,
       "file_output": false
     },
+    "ai_video_generation_agent": {
+      "agent_id": "6999a72b2654671e44099545",
+      "name": "AI Video Generation Agent",
+      "type": "independent",
+      "provider": "openai",
+      "model": "gpt-4.1",
+      "image_output_config": {"model": "dall-e-3"},
+      "voice_config": null,
+      "file_output": false
+    },
     "media_library_agent": {
       "agent_id": "69999f83b8bd4d3aac102b9c",
       "name": "Media Library Agent",
@@ -59,6 +69,7 @@
     "69999f5b7592db2830ccedcd",
     "69999f83b8bd4d3aac102b9a",
     "69999f8333bee1a8dbeac4a4",
+    "6999a72b2654671e44099545",
     "69999f83b8bd4d3aac102b9c"
   ],
   "response_schemas": {
@@ -66,13 +77,15 @@
     "metadata_tagging_agent": "response_schemas/metadata_tagging_agent_response.json",
     "media_production_coordinator": "response_schemas/media_production_coordinator_response.json",
     "ai_image_generation_agent": "response_schemas/ai_image_generation_agent_response.json",
+    "ai_video_generation_agent": "response_schemas/ai_video_generation_agent_response.json",
     "media_library_agent": "response_schemas/media_library_agent_response.json"
   },
   "workflow_pattern": {
     "generation_flow": {
-      "description": "User Prompt -> Media Production Coordinator (manager) -> delegates to Prompt Refinement Agent + Metadata Tagging Agent -> results passed to AI Image Generation Agent -> Generated Media Output",
+      "description": "User Prompt -> Media Production Coordinator (manager) -> delegates to Prompt Refinement Agent + Metadata Tagging Agent -> results passed to AI Image Generation Agent + AI Video Generation Agent -> Generated Media Output",
       "entry_agent": "69999f83b8bd4d3aac102b9a",
-      "image_agent": "69999f8333bee1a8dbeac4a4"
+      "image_agent": "69999f8333bee1a8dbeac4a4",
+      "video_agent": "6999a72b2654671e44099545"
     },
     "library_flow": {
       "description": "Library Search Query -> Media Library Agent -> Library Results Output",

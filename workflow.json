@@ -78,6 +78,22 @@
         "file_output": false
       },
       {
+        "id": "video_generation",
+        "type": "Agent",
+        "label": "AI Video Generation Agent",
+        "nodeCategory": "agent",
+        "agent_id": "6999a72b2654671e44099545",
+        "agent_name": "AI Video Generation Agent",
+        "description": "Generates AI videos based on refined prompts from the coordinator; produces high-quality brand-aligned video assets for marketing campaigns",
+        "provider": "openai",
+        "model": "gpt-4.1",
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "image_output_config": {"model": "dall-e-3"},
+        "voice_config": null,
+        "file_output": false
+      },
+      {
         "id": "output_generate",
         "type": "Output",
         "label": "Generated Media Output",
@@ -117,7 +133,9 @@
       {"source": "media_coordinator", "target": "prompt_refinement"},
       {"source": "media_coordinator", "target": "metadata_tagging"},
       {"source": "media_coordinator", "target": "image_generation"},
+      {"source": "media_coordinator", "target": "video_generation"},
       {"source": "image_generation", "target": "output_generate"},
+      {"source": "video_generation", "target": "output_generate"},
       {"source": "input_library", "target": "media_library"},
       {"source": "media_library", "target": "output_library"}
     ]

@@ -1,6 +1,17 @@
 TASK_COMPLETED
-UI Generation complete for Gyftr AI Media Hub
-- Updated app/globals.css with Sunset theme
-- Built complete app/page.tsx with all 5 screens
-- All 3 agent integrations wired up
-- Sample data toggle implemented
+Gyftr AI Media Hub - Updated with Video Generation + Model Source Selection
+
+Changes made:
+1. Created AI Video Generation Agent (ID: 6999a72b2654671e44099545)
+2. Updated workflow.json with video_generation node and edges
+3. Updated workflow_state.json with new agent entry
+4. Created response_schemas/ai_video_generation_agent_response.json
+5. Updated app/page.tsx with:
+   - Video agent integration (VIDEO_AGENT_ID)
+   - Media Type toggle (Image / Video) on Generate screen
+   - Model Source selector with 6 image models and 6 video models
+   - Custom API endpoint option for bring-your-own-model
+   - Video playback support across all screens (preview, library, detail modal, logs)
+   - Video badges and icons throughout the UI
+   - Updated CSV export with media type and model columns
+   - Fixed Tailwind class spellings (transition-colors)

@@ -1,0 +1,23 @@
+{
+  "agent_name": "AI Video Generation Agent",
+  "agent_id": "6999a72b2654671e44099545",
+  "description": "Generates AI videos based on refined prompts from the coordinator; produces high-quality brand-aligned video assets",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "result": {
+      "video_description": "string",
+      "prompt_used": "string",
+      "generation_status": "string",
+      "style_notes": "string",
+      "duration": "string"
+    }
+  },
+  "has_module_outputs": true,
+  "module_outputs_example": {
+    "artifact_files": [
+      { "file_url": "https://example.com/video.mp4" }
+    ]
+  }
+}

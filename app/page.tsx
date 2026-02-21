@@ -18,12 +18,32 @@ import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Switch } from '@/components/ui/switch'
 import { cn } from '@/lib/utils'
-import { FiImage, FiSearch, FiDownload, FiPlus, FiGrid, FiClock, FiTag, FiFolder, FiChevronRight, FiChevronDown, FiX, FiRefreshCw, FiTrash2, FiEye, FiStar, FiLayers, FiZap, FiTrendingUp, FiHome, FiMenu } from 'react-icons/fi'
+import { FiImage, FiSearch, FiDownload, FiPlus, FiGrid, FiClock, FiTag, FiFolder, FiChevronRight, FiChevronDown, FiX, FiRefreshCw, FiTrash2, FiEye, FiStar, FiLayers, FiZap, FiTrendingUp, FiHome, FiMenu, FiVideo, FiSettings } from 'react-icons/fi'
 
 // --- Agent IDs ---
 const COORDINATOR_AGENT_ID = '69999f83b8bd4d3aac102b9a'
 const IMAGE_AGENT_ID = '69999f8333bee1a8dbeac4a4'
+const VIDEO_AGENT_ID = '6999a72b2654671e44099545'
 const LIBRARY_AGENT_ID = '69999f83b8bd4d3aac102b9c'
+
+// --- Model Source Options ---
+const IMAGE_MODEL_OPTIONS = [
+  { value: 'dall-e-3', label: 'DALL-E 3 (OpenAI)', provider: 'OpenAI' },
+  { value: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro (Google)', provider: 'Google' },
+  { value: 'stable-diffusion-xl', label: 'Stable Diffusion XL', provider: 'Stability AI' },
+  { value: 'midjourney-v6', label: 'Midjourney v6', provider: 'Midjourney' },
+  { value: 'flux-pro', label: 'Flux Pro (Black Forest)', provider: 'Black Forest Labs' },
+  { value: 'custom', label: 'Custom Model (API)', provider: 'Custom' },
+]
+
+const VIDEO_MODEL_OPTIONS = [
+  { value: 'sora', label: 'Sora (OpenAI)', provider: 'OpenAI' },
+  { value: 'runway-gen3', label: 'Runway Gen-3 Alpha', provider: 'Runway' },
+  { value: 'kling-v2', label: 'Kling v2 (Kuaishou)', provider: 'Kuaishou' },
+  { value: 'pika-v2', label: 'Pika v2', provider: 'Pika Labs' },
+  { value: 'heygen', label: 'HeyGen (Avatar Video)', provider: 'HeyGen' },
+  { value: 'custom', label: 'Custom Model (API)', provider: 'Custom' },
+]
 
 // --- Constants ---
 const BRANDS = ['HDFC', 'SBI', 'ICICI', 'Axis Bank', 'Kotak', 'Amazon Pay', 'Flipkart', 'Paytm', 'PhonePe', 'Gyftr.com']
@@ -34,6 +54,9 @@ const FESTIVALS = ['Diwali', 'Christmas', 'Holi', 'Eid', 'Navratri', 'Independen
 interface GeneratedAsset {
   id: string
   imageUrl: string
+  videoUrl: string
+  mediaType: 'image' | 'video'
+  modelSource: string
   originalPrompt: string
   refinedPrompt: string
   brand: string
@@ -55,6 +78,9 @@ function getSampleAssets(): GeneratedAsset[] {
     {
       id: 'sample-1',
       imageUrl: 'https://placehold.co/600x400/F97316/FFF?text=HDFC+Diwali',
+      videoUrl: '',
+      mediaType: 'image' as const,
+      modelSource: 'dall-e-3',
       originalPrompt: 'Create a vibrant Diwali greeting card for HDFC customers with golden diyas and festive lights',
       refinedPrompt: 'A premium Diwali greeting card featuring golden diyas, warm bokeh lights, traditional rangoli patterns, HDFC brand colors (blue and red accents), with text space for "Happy Diwali" message, high-resolution marketing asset',
       brand: 'HDFC',
@@ -72,6 +98,9 @@ function getSampleAssets(): GeneratedAsset[] {
     {
       id: 'sample-2',
       imageUrl: 'https://placehold.co/600x400/8B5CF6/FFF?text=Amazon+Pay+Promo',
+      videoUrl: '',
+      mediaType: 'image' as const,
+      modelSource: 'gemini-2.5-pro',
       originalPrompt: 'Design a promotional banner for Amazon Pay cashback offer',
       refinedPrompt: 'A modern promotional banner showcasing Amazon Pay cashback offer with dynamic gradient background, cashback percentage highlight, call-to-action elements, sleek tech-forward design aligned with Amazon brand aesthetics',
       brand: 'Amazon Pay',
@@ -88,7 +117,10 @@ function getSampleAssets(): GeneratedAsset[] {
     },
     {
       id: 'sample-3',
-      imageUrl: 'https://placehold.co/600x400/EC4899/FFF?text=Gyftr+Valentines',
+      imageUrl: '',
+      videoUrl: 'https://placehold.co/600x400/EC4899/FFF?text=Gyftr+Video',
+      mediaType: 'video' as const,
+      modelSource: 'sora',
       originalPrompt: 'Create a Valentine Day gift card design for Gyftr.com',
       refinedPrompt: "An elegant Valentine's Day gift card design for Gyftr.com featuring romantic pink and red gradients, heart motifs, gift box imagery, premium feel with subtle sparkle effects, brand-aligned modern aesthetic",
       brand: 'Gyftr.com',
@@ -106,7 +138,10 @@ function getSampleAssets(): GeneratedAsset[] {
     {
       id: 'sample-4',
       imageUrl: 'https://placehold.co/600x400/10B981/FFF?text=Flipkart+Republic',
-      originalPrompt: 'Republic Day sale banner for Flipkart with tricolor theme',
+      videoUrl: '',
+      mediaType: 'image' as const,
+      modelSource: 'dall-e-3',
+      originalPrompt: 'Republic Day sale banner for Flipkart with tricolour theme',
       refinedPrompt: 'A patriotic Republic Day sale banner for Flipkart featuring Indian tricolor (saffron, white, green) gradient, iconic landmarks silhouette, bold sale typography, Flipkart blue accents, festive yet commercial design',
       brand: 'Flipkart',
       section: 'brand_partners',
@@ -347,6 +382,7 @@ function AgentStatusList({ activeAgentId }: { activeAgentId: string | null }) {
   const agents = [
     { id: COORDINATOR_AGENT_ID, name: 'Media Coordinator', purpose: 'Prompt refinement & tagging' },
     { id: IMAGE_AGENT_ID, name: 'Image Generation', purpose: 'AI image creation' },
+    { id: VIDEO_AGENT_ID, name: 'Video Generation', purpose: 'AI video creation' },
     { id: LIBRARY_AGENT_ID, name: 'Media Library', purpose: 'Search & filter assets' },
   ]
   return (
@@ -536,13 +572,18 @@ function DashboardScreen({
                 className="flex items-center gap-3 p-2 rounded-lg hover:bg-secondary/50 transition-colors cursor-pointer"
                 onClick={() => { setSelectedAsset(asset); setDetailOpen(true) }}
               >
-                <div className="h-12 w-12 rounded-lg overflow-hidden flex-shrink-0 bg-muted">
-                  {asset.imageUrl ? (
+                <div className="h-12 w-12 rounded-lg overflow-hidden flex-shrink-0 bg-muted relative">
+                  {asset.mediaType === 'video' && asset.videoUrl ? (
+                    <video src={asset.videoUrl} muted className="w-full h-full object-cover" />
+                  ) : asset.imageUrl ? (
                     <img src={asset.imageUrl} alt={asset.brand} className="w-full h-full object-cover" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">
-                      <FiImage className="h-4 w-4 text-muted-foreground/40" />
+                      {asset.mediaType === 'video' ? <FiVideo className="h-4 w-4 text-muted-foreground/40" /> : <FiImage className="h-4 w-4 text-muted-foreground/40" />}
                     </div>
+                  )}
+                  {asset.mediaType === 'video' && (
+                    <div className="absolute bottom-0.5 right-0.5"><FiVideo className="h-3 w-3 text-white drop-shadow" /></div>
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -582,12 +623,24 @@ function GenerateScreen({
   const [selectedBrand, setSelectedBrand] = useState('')
   const [selectedThemes, setSelectedThemes] = useState<string[]>([])
   const [selectedFestivals, setSelectedFestivals] = useState<string[]>([])
+  const [mediaType, setMediaType] = useState<'image' | 'video'>('image')
+  const [selectedModel, setSelectedModel] = useState('dall-e-3')
+  const [customModelApi, setCustomModelApi] = useState('')
+  const [showModelSettings, setShowModelSettings] = useState(false)
   const [isGenerating, setIsGenerating] = useState(false)
   const [generationStep, setGenerationStep] = useState('')
   const [generationProgress, setGenerationProgress] = useState(0)
   const [currentGeneration, setCurrentGeneration] = useState<GeneratedAsset | null>(null)
   const [errorMessage, setErrorMessage] = useState('')
   const [promptExpanded, setPromptExpanded] = useState(false)
+
+  const currentModelOptions = mediaType === 'image' ? IMAGE_MODEL_OPTIONS : VIDEO_MODEL_OPTIONS
+
+  // Reset model when media type changes
+  const handleMediaTypeChange = (type: 'image' | 'video') => {
+    setMediaType(type)
+    setSelectedModel(type === 'image' ? 'dall-e-3' : 'sora')
+  }
 
   const toggleTheme = (theme: string) => {
     setSelectedThemes((prev) => prev.includes(theme) ? prev.filter((t) => t !== theme) : [...prev, theme])
@@ -618,7 +671,7 @@ function GenerateScreen({
       setActiveAgentId(COORDINATOR_AGENT_ID)
       setGenerationProgress(20)
 
-      const coordinatorMessage = `Generate media for the following:\nPrompt: ${prompt}\nBrand: ${selectedBrand}\nSection: ${activeSection === 'brand_partners' ? 'Brand Partners' : 'Gyftr.com'}\nThemes: ${selectedThemes.join(', ') || 'General'}\nFestivals: ${selectedFestivals.join(', ') || 'None'}`
+      const coordinatorMessage = `Generate ${mediaType} media for the following:\nPrompt: ${prompt}\nBrand: ${selectedBrand}\nSection: ${activeSection === 'brand_partners' ? 'Brand Partners' : 'Gyftr.com'}\nThemes: ${selectedThemes.join(', ') || 'General'}\nFestivals: ${selectedFestivals.join(', ') || 'None'}\nMedia Type: ${mediaType}\nModel: ${selectedModel}`
 
       const coordResult = await callAIAgent(coordinatorMessage, COORDINATOR_AGENT_ID)
       setGenerationProgress(50)
@@ -632,23 +685,28 @@ function GenerateScreen({
       const category = coordData?.category || 'General'
       const metadataSummary = coordData?.metadata_summary || ''
 
-      // Step 2: Image Generation
-      setGenerationStep('Generating AI image...')
-      setActiveAgentId(IMAGE_AGENT_ID)
+      // Step 2: Image or Video Generation
+      const isVideo = mediaType === 'video'
+      const generationAgentId = isVideo ? VIDEO_AGENT_ID : IMAGE_AGENT_ID
+      setGenerationStep(isVideo ? 'Generating AI video...' : 'Generating AI image...')
+      setActiveAgentId(generationAgentId)
       setGenerationProgress(65)
 
-      const imageResult = await callAIAgent(refinedPrompt, IMAGE_AGENT_ID)
+      const mediaResult = await callAIAgent(refinedPrompt, generationAgentId)
       setGenerationProgress(90)
 
-      const imageFiles = imageResult?.module_outputs?.artifact_files || []
-      const imageUrl = Array.isArray(imageFiles) && imageFiles.length > 0 ? imageFiles[0]?.file_url : ''
-      const imageData = imageResult?.response?.result || {}
-      const imageDescription = imageData?.image_description || ''
-      const styleNotes = imageData?.style_notes || ''
+      const mediaFiles = mediaResult?.module_outputs?.artifact_files || []
+      const mediaUrl = Array.isArray(mediaFiles) && mediaFiles.length > 0 ? mediaFiles[0]?.file_url : ''
+      const mediaData = mediaResult?.response?.result || {}
+      const mediaDescription = mediaData?.image_description || mediaData?.video_description || ''
+      const styleNotes = mediaData?.style_notes || ''
 
       const newAsset: GeneratedAsset = {
         id: generateId(),
-        imageUrl: imageUrl || '',
+        imageUrl: isVideo ? '' : (mediaUrl || ''),
+        videoUrl: isVideo ? (mediaUrl || '') : '',
+        mediaType,
+        modelSource: selectedModel,
         originalPrompt: prompt,
         refinedPrompt,
         brand: brandTag,
@@ -658,7 +716,7 @@ function GenerateScreen({
         descriptiveTags,
         category,
         metadataSummary,
-        imageDescription,
+        imageDescription: mediaDescription,
         styleNotes,
         generatedAt: new Date().toISOString(),
         status: 'generated',
@@ -760,6 +818,94 @@ function GenerateScreen({
                 </div>
               </div>
 
+              {/* Media Type Toggle */}
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">Media Type</Label>
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    variant={mediaType === 'image' ? 'default' : 'outline'}
+                    size="sm"
+                    className="flex-1 gap-2"
+                    onClick={() => handleMediaTypeChange('image')}
+                    disabled={isGenerating}
+                  >
+                    <FiImage className="h-4 w-4" /> Image
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={mediaType === 'video' ? 'default' : 'outline'}
+                    size="sm"
+                    className="flex-1 gap-2"
+                    onClick={() => handleMediaTypeChange('video')}
+                    disabled={isGenerating}
+                  >
+                    <FiVideo className="h-4 w-4" /> Video
+                  </Button>
+                </div>
+              </div>
+
+              {/* Model Source Selector */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm font-medium">
+                    {mediaType === 'image' ? 'Image' : 'Video'} Model Source
+                  </Label>
+                  <button
+                    type="button"
+                    onClick={() => setShowModelSettings(!showModelSettings)}
+                    className="text-xs text-muted-foreground hover:text-primary transition-colors flex items-center gap-1"
+                  >
+                    <FiSettings className="h-3 w-3" /> Configure
+                  </button>
+                </div>
+                <Select value={selectedModel} onValueChange={setSelectedModel} disabled={isGenerating}>
+                  <SelectTrigger className="bg-white/50">
+                    <SelectValue placeholder="Select model source" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {currentModelOptions.map((model) => (
+                      <SelectItem key={model.value} value={model.value}>
+                        <span className="flex items-center gap-2">
+                          {model.label}
+                          <span className="text-[10px] text-muted-foreground">({model.provider})</span>
+                        </span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {showModelSettings && selectedModel === 'custom' && (
+                  <div className="space-y-2 p-3 rounded-lg bg-secondary/30 border border-border">
+                    <Label className="text-xs font-medium">Custom API Endpoint</Label>
+                    <Input
+                      value={customModelApi}
+                      onChange={(e) => setCustomModelApi(e.target.value)}
+                      placeholder="https://api.your-model.com/v1/generate"
+                      className="text-xs bg-white/50"
+                      disabled={isGenerating}
+                    />
+                    <p className="text-[10px] text-muted-foreground">
+                      Enter your custom model API endpoint. Ensure it accepts prompt-based generation requests.
+                    </p>
+                  </div>
+                )}
+                {showModelSettings && selectedModel !== 'custom' && (
+                  <div className="p-3 rounded-lg bg-secondary/30 border border-border">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-muted-foreground">Provider:</span>
+                      <span className="font-medium">{currentModelOptions.find(m => m.value === selectedModel)?.provider}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-xs mt-1">
+                      <span className="text-muted-foreground">Model:</span>
+                      <span className="font-medium">{selectedModel}</span>
+                    </div>
+                    <p className="text-[10px] text-muted-foreground mt-2">
+                      You can switch models at any time. Each model may produce different visual styles and quality levels.
+                    </p>
+                  </div>
+                )}
+              </div>
+
               {/* Error */}
               {errorMessage && (
                 <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-sm text-destructive">
@@ -782,7 +928,7 @@ function GenerateScreen({
                 ) : (
                   <>
                     <FiZap className="h-4 w-4" />
-                    Generate & Tag Media
+                    Generate & Tag {mediaType === 'image' ? 'Image' : 'Video'}
                   </>
                 )}
               </Button>
@@ -812,14 +958,20 @@ function GenerateScreen({
               </div>
             ) : currentGeneration ? (
               <div className="flex-1 space-y-4">
-                {/* Image */}
+                {/* Media Preview */}
                 <div className="aspect-[4/3] rounded-lg overflow-hidden bg-muted">
-                  {currentGeneration.imageUrl ? (
+                  {currentGeneration.mediaType === 'video' && currentGeneration.videoUrl ? (
+                    <video src={currentGeneration.videoUrl} controls className="w-full h-full object-cover" />
+                  ) : currentGeneration.imageUrl ? (
                     <img src={currentGeneration.imageUrl} alt="Generated media" className="w-full h-full object-cover" />
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center text-muted-foreground">
-                      <FiImage className="h-12 w-12 mb-2 opacity-40" />
-                      <p className="text-xs">Image generated (URL may be processing)</p>
+                      {currentGeneration.mediaType === 'video' ? (
+                        <FiVideo className="h-12 w-12 mb-2 opacity-40" />
+                      ) : (
+                        <FiImage className="h-12 w-12 mb-2 opacity-40" />
+                      )}
+                      <p className="text-xs">{currentGeneration.mediaType === 'video' ? 'Video' : 'Image'} generated (URL may be processing)</p>
                     </div>
                   )}
                 </div>
@@ -829,6 +981,10 @@ function GenerateScreen({
                   <div className="flex items-center gap-2 flex-wrap">
                     <Badge className="bg-primary text-primary-foreground">{currentGeneration.brand}</Badge>
                     <Badge variant="outline" className="text-xs">{currentGeneration.category}</Badge>
+                    <Badge variant="secondary" className="text-[10px] gap-1">
+                      {currentGeneration.mediaType === 'video' ? <FiVideo className="h-2.5 w-2.5" /> : <FiImage className="h-2.5 w-2.5" />}
+                      {currentModelOptions.find(m => m.value === currentGeneration.modelSource)?.label || currentGeneration.modelSource}
+                    </Badge>
                   </div>
                   {currentGeneration.themeTags.length > 0 && (
                     <div className="flex items-center gap-1 flex-wrap">
@@ -1166,15 +1322,20 @@ function LibraryScreen({
                   onClick={() => { setSelectedAsset(asset); setDetailOpen(true) }}
                 >
                   <div className="aspect-[4/3] relative overflow-hidden bg-muted">
-                    {asset.imageUrl ? (
+                    {asset.mediaType === 'video' && asset.videoUrl ? (
+                      <video src={asset.videoUrl} muted className="w-full h-full object-cover" />
+                    ) : asset.imageUrl ? (
                       <img src={asset.imageUrl} alt={asset.brand} className="w-full h-full object-cover" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
-                        <FiImage className="h-8 w-8 text-muted-foreground/30" />
+                        {asset.mediaType === 'video' ? <FiVideo className="h-8 w-8 text-muted-foreground/30" /> : <FiImage className="h-8 w-8 text-muted-foreground/30" />}
                       </div>
                     )}
-                    <div className="absolute top-2 left-2">
+                    <div className="absolute top-2 left-2 flex gap-1">
                       <Badge className="bg-primary text-primary-foreground text-[10px] shadow-md">{asset.brand}</Badge>
+                      {asset.mediaType === 'video' && (
+                        <Badge className="bg-accent text-accent-foreground text-[10px] shadow-md gap-0.5"><FiVideo className="h-2.5 w-2.5" /> Video</Badge>
+                      )}
                     </div>
                     <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                       <Button variant="secondary" size="sm" className="gap-1">
@@ -1222,10 +1383,12 @@ function AssetDetailModal({
   if (!asset) return null
 
   const handleDownload = () => {
-    if (asset.imageUrl) {
+    const url = asset.mediaType === 'video' ? asset.videoUrl : asset.imageUrl
+    if (url) {
+      const ext = asset.mediaType === 'video' ? 'mp4' : 'png'
       const a = document.createElement('a')
-      a.href = asset.imageUrl
-      a.download = `${asset.brand}-${asset.category}-${asset.id}.png`
+      a.href = url
+      a.download = `${asset.brand}-${asset.category}-${asset.id}.${ext}`
       a.target = '_blank'
       a.rel = 'noopener noreferrer'
       document.body.appendChild(a)
@@ -1242,14 +1405,16 @@ function AssetDetailModal({
           <DialogDescription>View asset details and metadata</DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-1 md:grid-cols-5 h-full max-h-[90vh]">
-          {/* Image */}
+          {/* Media Preview */}
           <div className="md:col-span-3 bg-muted flex items-center justify-center p-4 max-h-[40vh] md:max-h-[90vh]">
-            {asset.imageUrl ? (
+            {asset.mediaType === 'video' && asset.videoUrl ? (
+              <video src={asset.videoUrl} controls className="max-w-full max-h-full rounded-lg" />
+            ) : asset.imageUrl ? (
               <img src={asset.imageUrl} alt={asset.brand} className="max-w-full max-h-full object-contain rounded-lg" />
             ) : (
               <div className="flex flex-col items-center justify-center text-muted-foreground">
-                <FiImage className="h-16 w-16 mb-3 opacity-30" />
-                <p className="text-sm">Image not available</p>
+                {asset.mediaType === 'video' ? <FiVideo className="h-16 w-16 mb-3 opacity-30" /> : <FiImage className="h-16 w-16 mb-3 opacity-30" />}
+                <p className="text-sm">{asset.mediaType === 'video' ? 'Video' : 'Image'} not available</p>
               </div>
             )}
           </div>
@@ -1265,12 +1430,19 @@ function AssetDetailModal({
                 </Badge>
               </div>
 
-              {/* Category & Section */}
+              {/* Category, Section, Media Type, Model */}
               <div className="space-y-1">
                 <p className="text-xs text-muted-foreground">Category</p>
                 <p className="text-sm font-medium">{asset.category}</p>
                 <p className="text-xs text-muted-foreground mt-2">Section</p>
                 <p className="text-sm font-medium">{asset.section === 'brand_partners' ? 'Brand Partners' : 'Gyftr.com'}</p>
+                <p className="text-xs text-muted-foreground mt-2">Media Type</p>
+                <div className="flex items-center gap-1.5">
+                  {asset.mediaType === 'video' ? <FiVideo className="h-3.5 w-3.5 text-accent" /> : <FiImage className="h-3.5 w-3.5 text-primary" />}
+                  <p className="text-sm font-medium capitalize">{asset.mediaType}</p>
+                </div>
+                <p className="text-xs text-muted-foreground mt-2">Model Source</p>
+                <p className="text-sm font-medium">{asset.modelSource || 'Default'}</p>
               </div>
 
               <Separator />
@@ -1313,10 +1485,10 @@ function AssetDetailModal({
 
               <Separator />
 
-              {/* Image Description */}
+              {/* Media Description */}
               {asset.imageDescription && (
                 <div className="space-y-1.5">
-                  <p className="text-xs text-muted-foreground font-medium">Image Description</p>
+                  <p className="text-xs text-muted-foreground font-medium">{asset.mediaType === 'video' ? 'Video' : 'Image'} Description</p>
                   <p className="text-sm text-foreground">{asset.imageDescription}</p>
                 </div>
               )}
@@ -1428,13 +1600,15 @@ function PromptLogsScreen({
     })
 
   const handleExportCSV = () => {
-    const headers = ['Date', 'Original Prompt', 'Refined Prompt', 'Brand', 'Section', 'Category', 'Theme Tags', 'Festival Tags', 'Status']
+    const headers = ['Date', 'Original Prompt', 'Refined Prompt', 'Brand', 'Section', 'Media Type', 'Model', 'Category', 'Theme Tags', 'Festival Tags', 'Status']
     const rows = generatedAssets.map((a) => [
       a.generatedAt,
       `"${a.originalPrompt.replace(/"/g, '""')}"`,
       `"${a.refinedPrompt.replace(/"/g, '""')}"`,
       a.brand,
       a.section === 'brand_partners' ? 'Brand Partners' : 'Gyftr.com',
+      a.mediaType,
+      a.modelSource,
       a.category,
       a.themeTags.join('; '),
       a.festivalTags.join('; '),
@@ -1500,11 +1674,12 @@ function PromptLogsScreen({
                   Date {sortField === 'date' && (sortDir === 'desc' ? <FiChevronDown className="h-3 w-3" /> : <FiChevronRight className="h-3 w-3 -rotate-90" />)}
                 </button>
                 <div className="col-span-3">Original Prompt</div>
-                <div className="col-span-3">Refined Prompt</div>
+                <div className="col-span-2">Refined Prompt</div>
                 <button className="col-span-1 flex items-center gap-1 hover:text-foreground text-left" onClick={() => toggleSort('brand')}>
                   Brand {sortField === 'brand' && (sortDir === 'desc' ? <FiChevronDown className="h-3 w-3" /> : <FiChevronRight className="h-3 w-3 -rotate-90" />)}
                 </button>
-                <div className="col-span-1">Section</div>
+                <div className="col-span-1">Type</div>
+                <div className="col-span-1">Model</div>
                 <div className="col-span-1">Status</div>
                 <div className="col-span-1">Preview</div>
               </div>
@@ -1518,11 +1693,17 @@ function PromptLogsScreen({
                 >
                   <div className="col-span-2 text-muted-foreground">{formatDate(asset.generatedAt)}</div>
                   <div className="col-span-3 truncate text-foreground" title={asset.originalPrompt}>{asset.originalPrompt}</div>
-                  <div className="col-span-3 truncate text-muted-foreground" title={asset.refinedPrompt}>{asset.refinedPrompt}</div>
+                  <div className="col-span-2 truncate text-muted-foreground" title={asset.refinedPrompt}>{asset.refinedPrompt}</div>
                   <div className="col-span-1">
                     <Badge variant="outline" className="text-[10px]">{asset.brand}</Badge>
                   </div>
-                  <div className="col-span-1 text-muted-foreground">{asset.section === 'brand_partners' ? 'Brand' : 'Gyftr'}</div>
+                  <div className="col-span-1">
+                    <Badge variant="secondary" className="text-[10px] gap-0.5">
+                      {asset.mediaType === 'video' ? <FiVideo className="h-2.5 w-2.5" /> : <FiImage className="h-2.5 w-2.5" />}
+                      {asset.mediaType === 'video' ? 'Video' : 'Image'}
+                    </Badge>
+                  </div>
+                  <div className="col-span-1 text-muted-foreground truncate text-[10px]" title={asset.modelSource}>{asset.modelSource || '-'}</div>
                   <div className="col-span-1">
                     <Badge variant={asset.status === 'saved' ? 'default' : 'secondary'} className="text-[10px]">
                       {asset.status === 'saved' ? 'Saved' : 'Gen'}
@@ -1530,11 +1711,13 @@ function PromptLogsScreen({
                   </div>
                   <div className="col-span-1">
                     <div className="h-8 w-8 rounded overflow-hidden bg-muted flex-shrink-0">
-                      {asset.imageUrl ? (
+                      {asset.mediaType === 'video' && asset.videoUrl ? (
+                        <video src={asset.videoUrl} muted className="w-full h-full object-cover" />
+                      ) : asset.imageUrl ? (
                         <img src={asset.imageUrl} alt="" className="w-full h-full object-cover" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
-                          <FiImage className="h-3 w-3 text-muted-foreground/40" />
+                          {asset.mediaType === 'video' ? <FiVideo className="h-3 w-3 text-muted-foreground/40" /> : <FiImage className="h-3 w-3 text-muted-foreground/40" />}
                         </div>
                       )}
                     </div>
